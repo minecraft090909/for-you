@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>For You</title>
+    <link rel="icon" type="image/x-icon" href="https://i.ibb.co/1fCVTzhV/heart1.png">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: #5b3758;
+            color: #f9ada0;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        .envelope {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            background: #5b3758;
+            transition: opacity 1s ease;
+        }
+
+        .envelope.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .envelope-wrapper {
+            position: relative;
+            width: 300px;
+            height: 200px;
+            cursor: pointer;
+        }
+
+        .envelope-flap {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 0;
+            height: 0;
+            border-left: 150px solid transparent;
+            border-right: 150px solid transparent;
+            border-top: 100px solid #c65b7c;
+            transform-origin: top;
+            transition: transform 0.8s ease;
+            z-index: 3;
+        }
+
+        .envelope-wrapper:hover .envelope-flap {
+            transform: rotateX(180deg);
+        }
+
+        .envelope-body {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 300px;
+            height: 150px;
+            background: #f9627d;
+            z-index: 2;
+        }
+
+        .letter {
+            position: absolute;
+            top: 20px;
+            left: 30px;
+            width: 240px;
+            height: 160px;
+            background: #f9ada0;
+            z-index: 1;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 14px;
+            color: #5b3758;
+            padding: 20px;
+            text-align: center;
+            line-height: 1.8;
+            transition: transform 0.8s ease;
+        }
+
+        .envelope-wrapper:hover .letter {
+            transform: translateY(-100px);
+        }
+
+        .tap-hint {
+            position: absolute;
+            bottom: -50px;
+            width: 100%;
+            text-align: center;
+            color: #f9ada0;
+            font-size: 14px;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        .content {
+            opacity: 0;
+            padding: 40px 20px;
+            max-width: 600px;
+            margin: 0 auto;
+            transition: opacity 1s ease;
+        }
+
+        .content.visible {
+            opacity: 1;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 60px;
+            padding-top: 40px;
+        }
+
+        .header h1 {
+            font-size: 2em;
+            color: #f9627d;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 1em;
+            color: #83b692;
+        }
+
+        .memory {
+            margin-bottom: 60px;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 0.6s ease forwards;
+        }
+
+        .memory:nth-child(1) { animation-delay: 0.2s; }
+        .memory:nth-child(2) { animation-delay: 0.4s; }
+        .memory:nth-child(3) { animation-delay: 0.6s; }
+        .memory:nth-child(4) { animation-delay: 0.8s; }
+        .memory:nth-child(5) { animation-delay: 1s; }
+        .memory:nth-child(6) { animation-delay: 1.2s; }
+
+        @keyframes fadeInUp {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .date {
+            color: #c65b7c;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+        }
+
+        .text {
+            color: #f9ada0;
+            line-height: 1.8;
+            font-size: 1em;
+            margin-bottom: 20px;
+        }
+
+        .photo-box {
+            width: 100%;
+            max-width: 320px;
+            margin: 20px auto;
+            background: #f9ada0;
+            padding: 15px 15px 45px 15px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+            transform: rotate(-2deg);
+            transition: transform 0.3s ease;
+        }
+
+        .photo-box:nth-child(even) {
+            transform: rotate(2deg);
+        }
+
+        .photo-box:hover {
+            transform: rotate(0deg) scale(1.05);
+        }
+
+        .photo-inner {
+            width: 100%;
+            height: 220px;
+            background: #c65b7c;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-size: 2.5em;
+        }
+
+        .divider {
+            width: 60px;
+            height: 2px;
+            background: #83b692;
+            margin: 40px auto;
+        }
+
+        .footer {
+            text-align: center;
+            padding: 60px 20px;
+            color: #f9627d;
+            font-size: 1.2em;
+        }
+    </style>
+</head>
+<body>
+    <div class="envelope" id="envelope">
+        <div class="envelope-wrapper" onclick="openLetter()">
+            <div class="envelope-flap"></div>
+            <div class="envelope-body"></div>
+            <div class="letter">
+                tap to open<br>💌
+            </div>
+            <div class="tap-hint">tap the envelope</div>
+        </div>
+    </div>
+
+    <div class="content" id="content">
+        <div class="header">
+            <h1>us</h1>
+            <p>26.09.2025 - rishikesh</p>
+        </div>
+
+        <div class="memory">
+            <div class="date">26 sept, morning</div>
+            <div class="photo-box">
+                <div class="photo-inner"><img src="https://i.ibb.co/HLrQjkTG/1.jpg
+" alt="" height="200px"></div>
+            </div>
+            <div class="text">
+                met you in that hostel dorm. honestly thought you were just another backpacker passing through.
+            </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="memory">
+            <div class="photo-box">
+                <div class="photo-inner"><img src="https://i.ibb.co/KjYLyvk8/2.jpg
+" alt="" height="200px"></div>
+            </div>
+            <div class="text">
+                then we bumped into each other at the ghat during aarti. felt like the universe was messing with us lol
+            </div>
+            
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="memory">
+
+            <div class="date">27 sept</div>
+            <div class="photo-box">
+                <div class="photo-inner"><img src="https://i.ibb.co/TDc0Gc7p/3.jpg
+" alt="" height="200px"></div>
+            </div>
+            <div class="text">
+                remember this?
+            </div>
+            
+            <div class="photo-box">
+                <div class="photo-inner"><img src="https://i.ibb.co/Zk8vxjS/4.jpg
+" alt="" height="200px"></div>
+            </div>
+            <div class="text">
+                we got drunk. made out on that balcony. everything else kind of blurred after that.
+            </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="memory">
+            <div class="date">28 sept</div>
+            <div class="photo-box">
+                <div class="photo-inner"><img src="https://i.ibb.co/QvFDNz8x/5.jpg
+" alt="" height="200px"></div>
+            </div>
+            <div class="text">
+                rafting day. told you we couldn't do this. freaked out and said we should stop. then you left for gujarat and i went home. dumb decision tbh.
+            </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="memory">
+            <div class="date">5-7 oct</div>
+            <div class="photo-box">
+                <div class="photo-inner"><img src="https://i.ibb.co/Mxq9jkBZ/6.jpg
+" alt="" height="200px"></div>
+            </div>
+            <div class="text">
+                you came to moradabad. best three days. we just clicked you know? like everything made sense when you were around.
+            </div>
+        </div>
+
+        <div class="divider"></div>
+
+        <div class="memory">
+            <div class="date">12-18 oct</div>
+            <div class="photo-box">
+                <div class="photo-inner"><img src="https://i.ibb.co/DgMy5BdZ/7.jpg
+" alt="" height="200px"></div>
+            </div>
+            <div class="text">
+                told you i wasn't coming to rishikesh. then showed up on 12th oct anyway because i couldn't stay away. your face though 😂
+            </div>
+            <div class="photo-box">
+                <div class="photo-inner"><img src="https://i.ibb.co/hFVQ28vm/8.jpg
+" alt="" height="200px"></div>
+            </div>
+            <div class="text">
+                stayed for a week. some of my favorite pictures of us are from these days.
+            </div>
+            <div class="photo-box">
+                <div class="photo-inner"><img src="https://i.ibb.co/qLq2TwQp/9.jpg
+" alt="" height="200px"></div>
+            </div>
+
+            <div class="photo-box">
+                <div class="photo-inner"><img src="https://i.ibb.co/fGBNkm0r/10.jpg
+" alt="" height="200px"></div>
+            </div>
+
+            <div class="photo-box">
+                <div class="photo-inner"><img src="https://i.ibb.co/d4HkDf05/11.jpg
+" alt="" height="200px"></div>
+            </div>
+
+            <div class="photo-box">
+                <div class="photo-inner"><img src="https://i.ibb.co/zVsRBVSV/12.jpg
+" alt="" height="200px"></div>
+            </div>
+
+            <div class="photo-box">
+                <div class="photo-inner"><img src="https://i.ibb.co/BVHC32bT/13.jpg
+" alt="" height="200px"></div>
+            </div>
+
+            <div class="photo-box">
+                <div class="photo-inner"><img src="https://i.ibb.co/5XhXtkSB/14.jpg
+" alt="" height="200px"></div>
+            </div>
+
+            <div class="photo-box">
+                <div class="photo-inner"><img src="https://i.ibb.co/20nB32KP/15.jpg
+" alt="" height="200px"></div>
+            </div>
+
+            <div class="photo-box">
+                <div class="photo-inner"><img src="https://i.ibb.co/5hSHBPYT/16.jpg
+" alt="" height="200px"></div>
+            </div>
+
+            <div class="photo-box">
+                <div class="photo-inner"><img src="https://i.ibb.co/CsH0yKLm/17.jpg
+" alt="" height="200px"></div>
+            </div>
+
+            <div class="photo-box">
+                <div class="photo-inner"><img src="https://i.ibb.co/jvqTzrZ8/18.jpg
+" alt="" height="200px"></div>
+            </div>
+
+            <div class="photo-box">
+                <div class="photo-inner"><img src="https://i.ibb.co/vC4kYv8J/19.jpg
+" alt="" height="200px"></div>
+            </div>
+
+            <div class="photo-box">
+                <div class="photo-inner"><img src="https://i.ibb.co/pB5QjTJf/20.jpg
+" alt="" height="200px"></div>
+            </div>
+            <div class="text">
+                these are the moments i keep coming back to. us just being us.
+            </div>
+        </div>
+
+        <div class="footer">
+            still can't believe this is real
+            <div style="margin-top: 40px; padding-top: 40px; border-top: 1px solid #83b692;">
+                <p style="font-size: 0.9em; margin-bottom: 15px;">and hey,</p>
+                <p style="font-size: 1.1em; color: #f9627d;">happy birthday 🎂</p>
+                <p style="font-size: 0.85em; margin-top: 20px; line-height: 1.8; color: #f9ada0;">
+You've made everything so much better just by existing. Here's to more random trips, more stupid jokes, more of us figuring this out together. Grateful you were born. Grateful I met you in that hostel on day 1. Grateful for every day since.
+<br>
+<br>
+I keep thinking about all the small moments that became everything. The way you helped me when I cried, laughed, got drunk or was high (or horny). How we got lost in mountains, stars, skies, rivers and each other. How we slept on the same bed with no space at all.
+<br>
+<br>
+I'll cherish us and you for as long as I can. I won't promise a forever. But I promise to be there in thick and thins (especially thins). I promise to keep showing up, keep being honest, keep choosing this. Keep choosing us, for as long as it makes sense and feels right.
+<br>
+<br>
+Here's to you. To another year of you being exactly who you are. To whatever comes next. To figuring it out together, one day at a time.
+<br>
+<br>
+Happy birthday. I'm really glad you exist.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        function openLetter() {
+            setTimeout(() => {
+                document.getElementById('envelope').classList.add('hidden');
+                document.getElementById('content').classList.add('visible');
+            }, 1000);
+        }
+    </script>
+</body>
+</html>
